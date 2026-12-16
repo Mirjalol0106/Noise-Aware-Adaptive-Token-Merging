@@ -13,9 +13,10 @@ This project tests a training-free Haar-wavelet-guided token-merging budget for 
 
 ## Repository contents
 - `notebooks/CVFinal.ipynb` — original Colab notebook containing the complete executed code, experiment steps, and outputs. This is the primary reproducibility record.
-- `paper/Research_Paper.pdf` — final research paper.
+- `paper/Research_Paper.pdf` — expanded five-page IEEE conference-style research paper, compiled from the included LaTeX source.
 - `paper/Research_Paper.tex` and `paper/references.bib` — editable paper source and references.
-- `poster/Research_Poster.pdf` — required project poster.
+- `poster/Research_Poster.pdf` — revised A1 landscape research poster.
+- `poster/Backup_Presentation_7_Slides.pptx` — optional 7-slide presentation backup.
 - `results/` — CSV files transcribed from the final notebook outputs.
 - `figures/` — figures generated from those recorded results.
 
@@ -67,3 +68,33 @@ This is an individual project. The project work documented in the notebook inclu
 
 ## AI / external assistance disclosure
 AI tools assisted with editing, organization, and preparation of documentation. The student remains responsible for understanding and verifying the notebook, code, results, citations, and final submission. Edit this disclosure if it does not accurately describe the assistance used.
+
+## Important interpretation and limitations
+The Haar score is severity-responsive in this pilot, but adaptive ToMe does not outperform fixed ToMe on the reported accuracy or end-to-end throughput comparison. The experiment is limited to 64 held-out images per severity, one model, one corruption family, one GPU, three timing repetitions, and simplified preprocessing. These limitations are stated in the paper and should be acknowledged during the defence.
+
+## Assistance disclosure
+AI-based assistance supported literature discovery, code/documentation review, organization, wording, and preparation of the paper, poster, and slides. The student is responsible for verifying the final notebook, values, citations, and interpretation. Adjust this statement if needed to accurately describe the assistance used.
+
+## Important interpretation and limitations
+The Haar score is severity-responsive in this pilot, but adaptive ToMe does not outperform fixed ToMe on the reported accuracy or end-to-end throughput comparison. The experiment is limited to 64 held-out images per severity, one model, one corruption family, one GPU, three timing repetitions, and simplified preprocessing. These limitations are stated in the paper and should be acknowledged during the defence.
+
+## Assistance disclosure
+AI-based assistance supported literature discovery, code/documentation review, organization, wording, and preparation of the paper, poster, and slides. The student is responsible for verifying the final notebook, values, citations, and interpretation. Adjust this statement if needed to accurately describe the assistance used.
+
+## Important interpretation and limitations
+The Haar score is severity-responsive in this pilot, but adaptive ToMe does not outperform fixed ToMe on the reported accuracy or end-to-end throughput comparison. The experiment is limited to 64 held-out images per severity, one model, one corruption family, one GPU, three timing repetitions, and simplified preprocessing. These limitations are stated in the paper and should be acknowledged during the defence.
+
+## Assistance disclosure
+AI-based assistance supported literature discovery, code/documentation review, organization, wording, and preparation of the paper, poster, and slides. The student is responsible for verifying the final notebook, values, citations, and interpretation. Adjust this statement if needed to accurately describe the assistance used.
+
+## Important interpretation and limitations
+The Haar score is severity-responsive in this pilot, but adaptive ToMe does not outperform fixed ToMe on the reported accuracy or end-to-end throughput comparison. The experiment is limited to 64 held-out images per severity, one model, one corruption family, one GPU, three timing repetitions, and simplified preprocessing. These limitations are stated in the paper and should be acknowledged during the defence.
+
+## Assistance disclosure
+AI-based assistance supported literature discovery, code/documentation review, organization, wording, and preparation of the paper, poster, and slides. The student is responsible for verifying the final notebook, values, citations, and interpretation. Adjust this statement if needed to accurately describe the assistance used.
+
+## Important interpretation and limitations
+The Haar score is severity-responsive in this pilot, but adaptive ToMe does not outperform fixed ToMe on the reported accuracy or end-to-end throughput comparison. The experiment is limited to 64 held-out images per severity, one model, one corruption family, one GPU, three timing repetitions, and simplified preprocessing. These limitations are stated in the paper and should be acknowledged during the defence.
+
+## Assistance disclosure
+AI-based assistance supported literature discovery, code/documentation review, organization, wording, and preparation of the paper, poster, and slides. The student is responsible for verifying the final notebook, values, citations, and interpretation. Adjust this statement if needed to accurately describe the assistance used.
