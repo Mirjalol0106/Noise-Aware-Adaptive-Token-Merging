@@ -1,0 +1,93 @@
+\documentclass[conference]{IEEEtran}
+\usepackage{cite}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{url}
+\title{Noise-Aware Adaptive Token Merging for Efficient and Robust Vision Transformers}
+\author{\IEEEauthorblockN{Mirjalol Choriyev}
+\IEEEauthorblockA{Central Asian University\\Tashkent, Uzbekistan\\Computer Vision (4-COV-10-413)}}
+\begin{document}
+\maketitle
+\begin{abstract}
+This pilot study investigates a training-free adaptive token-merging budget for a pretrained DeiT-Small classifier under Gaussian image noise. A mean absolute Haar diagonal-detail score selects a Token Merging (ToMe) budget from $\{4,8,12\}$. The experiment uses a revision-pinned ImageNet-C mirror and evaluates Gaussian-noise severities 1, 3, and 5, with 64 calibration and 64 held-out images per severity. Adaptive top-1 accuracy is 79.69\%, 79.69\%, and 37.50\%; fixed ToMe at $r=8$ obtains 79.69\%, 79.69\%, and 39.06\%. In a separate three-repeat full-pipeline timing on one 64-image severity-1 batch, baseline, fixed ToMe, and adaptive ToMe achieve 219.68, 254.09, and 233.92 images/s. The Haar score is associated with sampled severity (Spearman $\rho=0.9426$), but adaptive merging does not consistently improve accuracy and is slower than fixed ToMe in the full-pipeline timing. These results are limited to a small pilot evaluation.
+\end{abstract}
+\begin{IEEEkeywords}
+Vision Transformer, token merging, DeiT, Gaussian noise, Haar wavelet, inference efficiency
+\end{IEEEkeywords}
+\section{Introduction}
+Vision Transformers (ViTs) represent an image as a sequence of patch tokens and use attention to model relationships between them. This approach is effective for image classification, but processing many tokens can be computationally expensive. Token Merging (\textsc{ToMe}) reduces inference cost by combining similar tokens inside a pretrained transformer without retraining the model [1]. This project investigates whether the amount of token merging should be selected according to the visual condition of each input image.
+
+The problem addressed is that a fixed token-merging budget may not be equally suitable for clean and corrupted images. Gaussian noise changes high-frequency image content and may also affect the token representations used by \textsc{ToMe}. Prior work has studied efficient Vision Transformers through token merging [1], compact transformer models such as DeiT [2], and robustness evaluation under common image corruptions [3]. The gap examined here is a simple, training-free way to adapt the merge budget to an image-level corruption indicator.
+
+The general goal is to implement and evaluate a noise-aware token-merging strategy for a pretrained \textsc{DeiT}-Small classifier. The hypothesis is that a lightweight Haar-wavelet high-frequency score can indicate the level of Gaussian noise and help select a more suitable merge budget than one fixed budget. The objectives are to implement the score and adaptive rule, compare it with an unmerged baseline and fixed \textsc{ToMe}, and evaluate top-1 accuracy and full-pipeline throughput on held-out corrupted images.
+
+\section{Related Work}
+Bolya et al. introduced Token Merging, a method that merges similar tokens during inference to accelerate Vision Transformers [1]. The method can be applied to pretrained models and exposes a merging parameter, commonly denoted by r, that controls the number of tokens merged. This work uses the official \textsc{ToMe} implementation as the fixed and adaptive merging mechanism.
+
+Touvron et al. introduced Data-efficient Image Transformers (DeiT), a family of Vision Transformers trained for image classification [2]. This project uses the pretrained \textsc{DeiT}-Small architecture as the classification model. Hendrycks and Dietterich introduced ImageNet-C to evaluate model robustness under common image corruptions, including Gaussian noise at multiple severity levels [3].
+
+The present study does not propose a new general wavelet transform or a new token-merging algorithm. Instead, it tests a small input-level control mechanism: a Haar diagonal-detail statistic is used to select among three \textsc{ToMe} budgets. The evaluation is limited to a sampled Gaussian-noise subset and should be interpreted as a pilot study.
+
+\section{Methodology}
+The classifier is the pretrained timm model deit_small_patch16_224, with 1,000 output classes. Three inference conditions are compared: (1) the original \textsc{DeiT}-Small without \textsc{ToMe}, (2) \textsc{DeiT}-Small patched with the official \textsc{ToMe} implementation and fixed $r=8$, and (3) \textsc{DeiT}-Small with the same \textsc{ToMe} patch but an image-dependent r selected from $\{4,8,12\}$. No training or fine-tuning is performed.
+
+For the adaptive condition, each image is converted to grayscale and resized to 224×224. For every non-overlapping 2×2 block with pixel values x00, x01, x10, and x11, the diagonal-detail coefficient is hHH=(x00−x01−x10+x11)/2. The score is the mean absolute value of these coefficients over the image. It is a high-frequency proxy, not a calibrated physical noise estimate.
+
+The budget rule assigns $r=12$ when the score is below the lower threshold, $r=8$ between the two thresholds, and $r=4$ at or above the upper threshold. The final thresholds, 0.068961 and 0.112719, are the 33rd and 67th percentiles of a calibration pool containing the first 64 images from each of Gaussian-noise severities 1, 3, and 5 (192 calibration images in total). Images are grouped by assigned r and processed as separate sub-batches.
+
+The dataset is the WNJXYK/TTA-ImageNet-C Hugging Face mirror, configuration gaussian_noise, revision v1.0. The notebook loads 128 shuffled examples per severity using seed 42. For each severity, the first 64 images are used for calibration and the remaining 64 are held out for evaluation. The dataset provides 1,000 ImageNet synset labels; the notebook verifies that the label ordering matches the official ImageNet class-index mapping.
+
+Images are converted to RGB, transformed to tensors, and normalized with ImageNet mean (0.485, 0.456, 0.406) and standard deviation (0.229, 0.224, 0.225). The dataset images are already 224×224. The experiment does not apply the full timm evaluation configuration's bicubic resize and center crop, which is a limitation. The recorded environment is Python 3.13.18, PyTorch 2.14.1+cu130, timm 0.4.12, and a Tesla T4 GPU.
+
+\section{Evaluation}
+The main evaluation compares top-1 classification accuracy on the 64 held-out images at each severity. Accuracy is the number of correct predictions divided by 64. The three methods are evaluated on the same held-out sample within each severity. The evaluation uses the same preprocessing and pretrained architecture, with the \textsc{ToMe} patch and r setting as the controlled method changes.
+
+A separate full-pipeline throughput comparison uses the same 64-image held-out batch from Gaussian-noise severity 1. Two warm-up passes are performed before three timed repetitions. All methods include image preprocessing; the adaptive condition additionally includes Haar-score calculation, budget assignment, grouping, and inference. Throughput is calculated as the number of images divided by elapsed wall-clock time. The notebook also reports Haar-score distributions and Spearman rank correlation with severity.
+
+The experiment is a limited pilot rather than a full ImageNet-C benchmark. It includes one model, one corruption family, three severity levels, 64 held-out images per severity, and one GPU. Timing uses three repetitions on one batch. These conditions are reported explicitly so that the measurements are not mistaken for broad or statistically conclusive claims.
+
+\section{Results}
+The Haar score increases with Gaussian-noise severity in the sampled data. The mean (standard deviation) is 0.050792 (0.006060) at severity 1, 0.092725 (0.006913) at severity 3, and 0.155891 (0.008825) at severity 5. The pooled Spearman correlation is 0.9426. The notebook displays the p-value as 0.0 due to rounding/underflow; it is therefore reported as p<0.001, not as a literal zero.
+
+On the 64-image held-out sets, the baseline obtains 79.69%, 76.56%, and 40.63% accuracy at severities 1, 3, and 5. Fixed \textsc{ToMe} $r=8$ obtains 79.69%, 79.69%, and 39.06%. Adaptive Haar-\textsc{ToMe} obtains 79.69%, 79.69%, and 37.50%. The adaptive method matches fixed \textsc{ToMe} at severities 1 and 3, but is lower by one correct prediction at severity 5. It does not consistently improve accuracy.
+
+In the full-pipeline timing experiment, baseline throughput is 219.68 images/s (median 0.29133 s), fixed \textsc{ToMe} throughput is 254.09 images/s (median 0.25188 s), and adaptive Haar-\textsc{ToMe} throughput is 233.92 images/s (median 0.27360 s). Fixed \textsc{ToMe} is approximately 15.66% faster than the baseline in this measurement. Adaptive is approximately 6.48% faster than baseline but approximately 7.94% slower than fixed \textsc{ToMe}. The additional score calculation and grouping reduce the adaptive speed advantage.
+
+The held-out adaptive budget distribution is $r=12$ for 62 images and $r=8$ for 2 images at severity 1; $r=8$ for all 64 images at severity 3; and $r=4$ for all 64 images at severity 5. This distribution is consistent with the increase in Haar score across the three tested severity levels.
+
+\section{Conclusion}
+This project implemented a training-free Haar-guided token-merging policy for pretrained \textsc{DeiT}-Small and compared it with an unmerged baseline and fixed \textsc{ToMe} under Gaussian noise. The Haar score was strongly associated with the sampled severity levels. However, adaptive merging did not consistently improve held-out accuracy, and its full-pipeline throughput was lower than fixed \textsc{ToMe}. The hypothesis that the adaptive policy would provide a better accuracy–throughput trade-off is therefore not supported by the current results.
+
+The findings are limited by the small held-out sample, one architecture, one corruption family, three severity levels, one GPU, and three timing repetitions. The label sequences match across severity streams, but image identities were not independently verified, so the score analysis should not be described as verified paired-image analysis. Further work should use larger verified paired samples, multiple seeds, complete model preprocessing, additional corruption types, and confidence intervals before drawing broader conclusions.
+
+
+\begin{table}[t]
+\caption{Held-out top-1 accuracy (\%).}
+\centering
+\begin{tabular}{lccc}
+\toprule
+Method & Sev. 1 & Sev. 3 & Sev. 5\\
+\midrule
+Baseline & 79.69 & 76.56 & 40.63\\
+Fixed ToMe ($r=8$) & 79.69 & 79.69 & 39.06\\
+Adaptive & 79.69 & 79.69 & 37.50\\
+\bottomrule
+\end{tabular}
+\end{table}
+\begin{table}[t]
+\caption{Full-pipeline throughput on one 64-image batch.}
+\centering
+\begin{tabular}{lcc}
+\toprule
+Method & Median (s) & Images/s\\
+\midrule
+Baseline & 0.29133 & 219.68\\
+Fixed ToMe & 0.25188 & 254.09\\
+Adaptive & 0.27360 & 233.92\\
+\bottomrule
+\end{tabular}
+\end{table}
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+\end{document}

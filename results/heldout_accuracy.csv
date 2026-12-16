@@ -1,0 +1,10 @@
+gaussian_severity,method,correct,total,top1_accuracy_percent
+1,Baseline,51,64,79.6875
+1,Fixed ToMe (r=8),51,64,79.6875
+1,Adaptive Haar-ToMe,51,64,79.6875
+3,Baseline,49,64,76.5625
+3,Fixed ToMe (r=8),51,64,79.6875
+3,Adaptive Haar-ToMe,51,64,79.6875
+5,Baseline,26,64,40.625
+5,Fixed ToMe (r=8),25,64,39.0625
+5,Adaptive Haar-ToMe,24,64,37.5

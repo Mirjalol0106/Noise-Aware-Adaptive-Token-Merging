@@ -1,0 +1,13 @@
+# Core libraries used in the Colab notebook
+torch==2.14.1
+timm==0.4.12
+datasets
+torchvision
+numpy
+Pillow
+scipy
+requests
+
+# The official ToMe implementation is installed from its repository in the notebook:
+# git clone https://github.com/facebookresearch/ToMe.git /content/ToMe
+# pip install -e /content/ToMe --no-deps
